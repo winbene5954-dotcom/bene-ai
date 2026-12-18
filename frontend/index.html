@@ -116,8 +116,19 @@
     .ai .bubble{max-width:100%}
   }
 </style>
+<script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@5/dist/clerk.browser.js"></script>
+<style>
+  #authGate{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:24px 12px}
+  #authGate.show{display:block}
+  #authGate .authBrand{text-align:center;font-size:28px;font-weight:700;margin:18px 0 4px}
+  #authGate .authBrand span{color:var(--accent,#7c6cff)}
+  #authGate .authSub{text-align:center;color:var(--muted);margin-bottom:18px;font-size:14px}
+  #clerkAuth{display:flex;justify-content:center}
+  #userBtn{margin-left:8px}
+</style>
 </head>
 <body>
+<div id="authGate"><div class="authBrand">bene<span>.ai</span></div><div class="authSub">用邮箱注册 / 登录后开始聊天</div><div id="clerkAuth"></div></div>
 <aside id="sidebar">
   <div class="brand">bene<span>.ai</span><small>winbene 的个人 AI · 免费模型</small></div>
   <button id="newChat">＋ 新聊天</button>
@@ -138,7 +149,7 @@
       <option value="pirouter">PiRouter GPT-6.3 免费</option>
       <option value="glm">GLM-5.3 Uncensored</option>
       <option value="openrouter">OpenRouter 免费</option>
-    </select>
+    </select><div id="userBtn"></div>
   </header>
   <div id="chat"><div id="chatInner"></div></div>
   <div id="composerWrap">
@@ -370,7 +381,8 @@ async function streamReply(c){
     const password = sessionStorage.getItem("bene_password") || "";
     const resp = await fetch("/api/chat", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-Bene-Password": password },
+      headers: { "Content-Type": "application/json", "X-Bene-Password": password,
+                 "Authorization": "Bearer " + (window.Clerk && Clerk.session ? await Clerk.session.getToken() : "") },
       body: JSON.stringify({ messages: c.messages.slice(-20), stream: true, provider: providerSel.value }),
       signal: abortCtl.signal
     });
@@ -525,6 +537,26 @@ fetch("/api/chat").then(r => r.json()).then(j => {
     providerSel.value = j.provider;
   }
 }).catch(() => {});
+(async () => {
+  const gate = $("authGate");
+  gate.classList.add("show");
+  for (let i = 0; i < 100 && !window.Clerk; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.Clerk) { $("clerkAuth").textContent = "登录组件加载失败，请刷新页面。"; return; }
+  await Clerk.load();
+  const render = () => {
+    if (Clerk.user) {
+      gate.classList.remove("show");
+      $("userBtn").innerHTML = "";
+      Clerk.mountUserButton($("userBtn"));
+    } else {
+      gate.classList.add("show");
+      $("clerkAuth").innerHTML = "";
+      Clerk.mountSignIn($("clerkAuth"), { routing: "virtual" });
+    }
+  };
+  Clerk.addListener(render);
+  render();
+})();
 </script>
 </body>
 </html>
