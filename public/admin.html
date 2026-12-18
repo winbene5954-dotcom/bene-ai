@@ -3,6 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>bene-ai 后台</title><link rel="icon" href="/icon.jpg">
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+<script async crossorigin="anonymous" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
 <style>
 body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;background:#f4f7fc;color:#12233f}
 .wrap{max-width:860px;margin:0 auto;padding:20px 14px 40px}
@@ -32,7 +33,8 @@ const fmt=t=>t?new Date(t).toLocaleString("zh-CN",{hour12:false}):"-";
 (async()=>{
   for(let i=0;i<100&&!window.Clerk;i++)await new Promise(r=>setTimeout(r,100));
   if(!window.Clerk){$("msg").style.display="block";$("msg").textContent="登录组件加载失败，请刷新。";return;}
-  await Clerk.load();
+  for (let i = 0; i < 100 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
+  await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
   if(!Clerk.user){Clerk.mountSignIn($("clerkAuth"),{routing:"virtual"});return;}
   const token=await Clerk.session.getToken();
   const r=await fetch("/api/admin",{headers:{"Authorization":"Bearer "+token}});

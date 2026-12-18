@@ -119,13 +119,14 @@
   }
 </style>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
+<script async crossorigin="anonymous" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
 <style>
   #authGate{display:none;position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:24px 12px}
   #authGate.show{display:block}
   #authGate .authBrand{text-align:center;font-size:28px;font-weight:700;margin:18px 0 4px}
   #authGate .authBrand span{color:var(--accent,#7c6cff)}
   #authGate .authSub{text-align:center;color:var(--muted);margin-bottom:18px;font-size:14px}
-  #clerkAuth{display:flex;justify-content:center}
+  #clerkAuth{display:flex;justify-content:center}#clerkAuth>*{margin:0 auto}
   #userBtn{margin-left:8px}
 </style>
 </head>
@@ -544,7 +545,8 @@ fetch("/api/chat").then(r => r.json()).then(j => {
   gate.classList.add("show");
   for (let i = 0; i < 100 && !window.Clerk; i++) await new Promise(r => setTimeout(r, 100));
   if (!window.Clerk) { $("clerkAuth").textContent = "登录组件加载失败，请刷新页面。"; return; }
-  await Clerk.load();
+  for (let i = 0; i < 100 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
+  await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
   const render = () => {
     if (Clerk.user) {
       gate.classList.remove("show");
