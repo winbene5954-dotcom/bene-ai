@@ -15,9 +15,13 @@ OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free").strip() or "openrouter/free"
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
+OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
 PROVIDERS = {
     "deepseek": {"key": DEEPSEEK_API_KEY, "model": DEEPSEEK_MODEL,
                  "url": "https://api.deepseek.com/chat/completions"},
+    "openai": {"key": OPENAI_API_KEY, "model": OPENAI_MODEL,
+               "url": "https://api.openai.com/v1/chat/completions"},
     "openrouter": {"key": OPENROUTER_API_KEY, "model": OPENROUTER_MODEL,
                    "url": "https://openrouter.ai/api/v1/chat/completions"},
 }
@@ -84,7 +88,7 @@ class handler(BaseHTTPRequestHandler):
         cfg = PROVIDERS[provider]
         API_KEY, MODEL, API_URL, PROVIDER = cfg["key"], cfg["model"], cfg["url"], provider
         if not API_KEY:
-            name = "DEEPSEEK_API_KEY" if provider == "deepseek" else "OPENROUTER_API_KEY"
+            name = {"deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY"}.get(provider, "OPENROUTER_API_KEY")
             return self.send_json(503, {
                 "error": f"还没配置 {name}。请到 Vercel 项目的 Environment Variables 里填上，然后重新部署。"
             })
@@ -125,15 +129,19 @@ class handler(BaseHTTPRequestHandler):
             reply = result["choices"][0]["message"]["content"]
             return self.send_json(200, {"reply": reply, "model": result.get("model", MODEL)})
         except urllib.error.HTTPError as e:
+            try:
+                detail = json.loads(e.read().decode("utf-8")).get("error", {}).get("message", "")
+            except Exception:
+                detail = ""
             if e.code == 429:
                 msg = ("免费模型额度暂时用完了（每天 50 次、每分钟 20 次），稍后再试。"
-                       if PROVIDER == "openrouter" else "DeepSeek 请求太频繁或余额不足，稍后再试。")
+                       if PROVIDER == "openrouter" else "请求太频繁或额度/余额不足，稍后再试。")
             elif e.code == 402:
-                msg = "DeepSeek 余额不足，请到 DeepSeek 开放平台充值后再试。"
+                msg = "余额不足，请到对应平台充值后再试。"
             elif e.code in (401, 403):
                 msg = "API Key 无效，请到 Vercel 的 Environment Variables 里检查 Key。"
             else:
                 msg = f"模型服务暂时不可用（HTTP {e.code}），稍后再试。"
-            return self.send_json(502, {"error": msg})
+            return self.send_json(502, {"error": msg + (f"（{detail[:200]}）" if detail else "")})
         except Exception:
             return self.send_json(502, {"error": "连不上模型服务，稍后再试。"})
