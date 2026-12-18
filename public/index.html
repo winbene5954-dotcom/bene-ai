@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b0e14">
+<meta name="theme-color" content="#ffffff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="/icon.jpg">
@@ -12,13 +12,13 @@
 <style>
   :root{
     --bg:#0b0e14; --panel:#11151f; --panel2:#161b27; --border:#232b3d;
-    --text:#e6e9f0; --muted:#8a93a6; --accent:#f5b04c; --accent-text:#1a1206;
+    --text:#e6e9f0; --muted:#8a93a6; --accent:#2f7bff; --accent-text:#ffffff;
     --user-bg:#1d3a5f; --code-bg:#0d1117; --hover:#1a2030; --err-bg:#3a1d22;
   }
   [data-theme="light"]{
-    --bg:#f7f7f5; --panel:#ffffff; --panel2:#ffffff; --border:#e3e3de;
-    --text:#1f2328; --muted:#6b7280; --accent:#e8930c; --accent-text:#ffffff;
-    --user-bg:#e8f0fe; --code-bg:#f0f0ee; --hover:#f0f0ee; --err-bg:#fdecec;
+    --bg:#ffffff; --panel:#f7f9fc; --panel2:#ffffff; --border:#e4eaf2;
+    --text:#17233b; --muted:#7a8799; --accent:#1677ff; --accent-text:#ffffff;
+    --user-bg:#e8f1ff; --code-bg:#f4f7fb; --hover:#eef3fa; --err-bg:#fdecec;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -118,6 +118,23 @@
     .ai .bubble{max-width:100%}
   }
 #clerkAuth{min-height:380px;width:100%}#clerkAuth .cl-card{width:100%;max-width:420px;box-sizing:border-box}#clerkAuth input{font-size:16px!important}#clerkAuth button{min-height:44px}
+
+  #composer{border-radius:26px;padding:6px 8px;box-shadow:0 4px 24px rgba(22,60,120,.08)}
+  #voiceBar{display:none;width:100%;border:0;background:none;color:var(--text);font-size:19px;font-weight:600;
+            padding:20px 0 16px;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:none}
+  #voiceBar.rec{color:#e5484d}
+  #toolRow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--border);padding:8px 2px 2px}
+  .pill{border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:999px;
+        padding:8px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+  .pill.on{background:#e8f1ff;border-color:#bcd6ff;color:#1677ff;font-weight:600}
+  [data-theme="dark"] .pill.on{background:#16283f;border-color:#274a75;color:#6aa6ff}
+  .circleBtn{width:40px;height:40px;flex:0 0 40px;border-radius:50%;border:1.5px solid var(--muted);
+             background:none;color:var(--text);font-size:20px;cursor:pointer;line-height:1}
+  #plusMenu{display:none;gap:8px;padding:8px 2px 2px}
+  #plusMenu.show{display:flex}
+  #plusMenu button{border:1px solid var(--border);background:var(--panel);color:var(--text);
+                   border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer}
+  #send{border-radius:999px}
 </style>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script async crossorigin="anonymous" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -161,13 +178,23 @@
   <div id="composerWrap">
     <div id="composer">
       <div id="fileChip"><span id="fileIcon">📄</span><img id="fileThumb" alt="" style="display:none"><span class="name" id="fileName"></span><button id="fileRemove" title="移除文件">✕</button></div>
+      <button id="voiceBar">按住说话</button>
       <div id="inputRow">
-        <button class="iconBtn" id="uploadBtn" title="上传照片或文本文件">📎</button>
-        <button class="iconBtn" id="cameraBtn" title="拍照">📷</button>
         <input type="file" id="fileInput" hidden
                accept="image/*,.txt,.md,.markdown,.json,.csv,.log,.py,.js,.ts,.html,.css,.java,.c,.cpp,.go,.rs,.sh,.yaml,.yml,.xml,text/*">
         <input type="file" id="cameraInput" hidden accept="image/*" capture="environment">
-        <textarea id="q" rows="1" placeholder="输入消息，Enter 发送，Shift+Enter 换行…" autofocus></textarea>
+        <textarea id="q" rows="1" placeholder="发消息给 bene.ai…" autofocus></textarea>
+      </div>
+      <div id="plusMenu">
+        <button id="uploadBtn">📎 上传文件/照片</button>
+        <button id="cameraBtn">📷 拍照</button>
+      </div>
+      <div id="toolRow">
+        <button class="pill" id="thinkBtn">⚛ 深度思考</button>
+        <button class="pill" id="searchBtn">🌐 智能搜索</button>
+        <div style="flex:1"></div>
+        <button class="circleBtn" id="plusBtn" title="更多">＋</button>
+        <button class="circleBtn" id="modeBtn" title="语音/键盘切换">🎙</button>
         <button id="send">发送</button>
       </div>
     </div>
@@ -185,8 +212,7 @@ function applyTheme(t){
   localStorage.setItem("bene_theme", t);
   $("themeBtn").textContent = t === "dark" ? "☀️ 浅色" : "🌙 深色";
 }
-applyTheme(localStorage.getItem("bene_theme") ||
-  (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
+applyTheme(localStorage.getItem("bene_theme") || "light");
 $("themeBtn").onclick = () =>
   applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
@@ -389,7 +415,7 @@ async function streamReply(c){
       method: "POST",
       headers: { "Content-Type": "application/json", "X-Bene-Password": password,
                  "Authorization": "Bearer " + (window.Clerk && Clerk.session ? await Clerk.session.getToken() : "") },
-      body: JSON.stringify({ messages: c.messages.slice(-20), stream: true, provider: providerSel.value }),
+      body: JSON.stringify({ messages: c.messages.slice(-20), stream: true, provider: providerSel.value, think: thinkOn, search: searchOn }),
       signal: abortCtl.signal
     });
     if (!resp.ok){
@@ -485,6 +511,50 @@ function clearFile(){
   $("fileInput").value = "";
   $("cameraInput").value = "";
 }
+
+let thinkOn = localStorage.getItem("bene_think") === "1";
+let searchOn = localStorage.getItem("bene_search") === "1";
+function paintPills(){
+  $("thinkBtn").classList.toggle("on", thinkOn);
+  $("searchBtn").classList.toggle("on", searchOn);
+}
+$("thinkBtn").onclick = () => { thinkOn = !thinkOn; localStorage.setItem("bene_think", thinkOn ? "1" : "0"); paintPills(); };
+$("searchBtn").onclick = () => { searchOn = !searchOn; localStorage.setItem("bene_search", searchOn ? "1" : "0"); paintPills(); };
+paintPills();
+$("plusBtn").onclick = () => $("plusMenu").classList.toggle("show");
+let voiceMode = false;
+$("modeBtn").onclick = () => {
+  voiceMode = !voiceMode;
+  $("voiceBar").style.display = voiceMode ? "block" : "none";
+  $("inputRow").style.display = voiceMode ? "none" : "flex";
+  $("modeBtn").textContent = voiceMode ? "⌨" : "🎙";
+  if (!voiceMode) qEl.focus();
+};
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let recog = null, recogText = "";
+function startRecog(){
+  if (!SR){ alert("这个浏览器不支持语音识别，请用 Chrome 或 Safari 最新版。"); return; }
+  recog = new SR(); recog.lang = "zh-CN"; recog.interimResults = true; recogText = "";
+  recog.onresult = e => {
+    recogText = "";
+    for (const r of e.results) recogText += r[0].transcript;
+    $("voiceBar").textContent = recogText || "正在听…松开发送";
+  };
+  recog.onerror = e => { $("voiceBar").textContent = "没听清，再按住说一次"; };
+  try { recog.start(); $("voiceBar").classList.add("rec"); $("voiceBar").textContent = "正在听…松开发送"; } catch(e){}
+}
+function stopRecog(){
+  $("voiceBar").classList.remove("rec");
+  if (recog){ try { recog.stop(); } catch(e){} }
+  setTimeout(() => {
+    $("voiceBar").textContent = "按住说话";
+    if (recogText.trim()){ qEl.value = recogText.trim(); recogText = ""; send(); }
+  }, 350);
+}
+$("voiceBar").addEventListener("pointerdown", e => { e.preventDefault(); startRecog(); });
+$("voiceBar").addEventListener("pointerup", stopRecog);
+$("voiceBar").addEventListener("pointercancel", stopRecog);
+$("voiceBar").addEventListener("contextmenu", e => e.preventDefault());
 $("uploadBtn").onclick = () => $("fileInput").click();
 $("cameraBtn").onclick = () => $("cameraInput").click();
 $("fileRemove").onclick = clearFile;
