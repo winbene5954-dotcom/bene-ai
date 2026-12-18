@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: bene-ai
+    runtime: python
+    plan: free
+    buildCommand: "true"
+    startCommand: "python backend/app.py"
+    healthCheckPath: /health
+    envVars:
+      - key: OPENROUTER_API_KEY
+        sync: false
+      - key: BENE_ACCESS_PASSWORD
+        sync: false
+      - key: OPENROUTER_MODEL
+        value: openrouter/free
