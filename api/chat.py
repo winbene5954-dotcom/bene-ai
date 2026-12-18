@@ -61,7 +61,7 @@ class handler(BaseHTTPRequestHandler):
             clean = []
             for m in messages[-20:]:
                 role = m.get("role")
-                content = str(m.get("content", ""))[:8000].strip()
+                content = str(m.get("content", ""))[:16000].strip()
                 if role in ("user", "assistant") and content:
                     clean.append({"role": role, "content": content})
             if not clean or clean[-1]["role"] != "user":
@@ -69,9 +69,11 @@ class handler(BaseHTTPRequestHandler):
         except Exception:
             return self.send_json(400, {"error": "消息格式不对，请刷新页面重试。"})
 
+        want_stream = bool(data.get("stream"))
         payload = json.dumps({
             "model": OPENROUTER_MODEL,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + clean,
+            "stream": want_stream,
         }).encode("utf-8")
         req = urllib.request.Request(
             "https://openrouter.ai/api/v1/chat/completions",
@@ -84,6 +86,20 @@ class handler(BaseHTTPRequestHandler):
             },
         )
         try:
+            if want_stream:
+                with urllib.request.urlopen(req, timeout=55) as resp:
+                    self.send_response(200)
+                    self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("X-Content-Type-Options", "nosniff")
+                    self.end_headers()
+                    while True:
+                        chunk = resp.read(1024)
+                        if not chunk:
+                            break
+                        self.wfile.write(chunk)
+                        self.wfile.flush()
+                return
             with urllib.request.urlopen(req, timeout=55) as resp:
                 result = json.loads(resp.read().decode("utf-8"))
             reply = result["choices"][0]["message"]["content"]
