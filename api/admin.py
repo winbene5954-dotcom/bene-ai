@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """bene.ai admin API: owner-only user list via Clerk Backend API."""
 import base64, hashlib, hmac, json, os, time
+import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
@@ -69,5 +70,11 @@ class handler(BaseHTTPRequestHandler):
                              "created_at": u.get("created_at"), "last_sign_in_at": u.get("last_sign_in_at"),
                              "banned": bool(u.get("banned"))})
             return self.send_json(200, {"ok": True, "total_users": len(rows), "users": rows})
-        except Exception:
-            return self.send_json(502, {"error": "读取用户列表失败，检查 CLERK_SECRET_KEY 是否正确。"})
+        except urllib.error.HTTPError as e:
+            try:
+                detail = e.read().decode()[:300]
+            except Exception:
+                detail = ""
+            return self.send_json(502, {"error": f"读取用户列表失败（Clerk HTTP {e.code}）：{detail}"})
+        except Exception as e:
+            return self.send_json(502, {"error": f"读取用户列表失败：{type(e).__name__}"})
