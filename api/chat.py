@@ -11,6 +11,9 @@ import json
 import time
 import os
 import urllib.error
+import html as html_mod
+import re
+import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
@@ -46,6 +49,26 @@ _usage = {}
 
 def _b64d(seg):
     return base64.urlsafe_b64decode(seg + "=" * (-len(seg) % 4))
+
+
+def web_search(query):
+    """Real web search via DuckDuckGo Lite; returns text block or empty string."""
+    try:
+        url = "https://lite.duckduckgo.com/lite/?q=" + urllib.parse.quote(query[:200])
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        page = urllib.request.urlopen(req, timeout=12).read().decode("utf-8", "ignore")
+        links = re.findall(r'href="([^"]+)" class=\'result-link\'>(.*?)</a>', page, re.S)
+        snips = re.findall(r"class='result-snippet'>(.*?)</td>", page, re.S)
+        out = []
+        for i, (href, title) in enumerate(links[:6]):
+            m = re.search(r"uddg=([^&]+)", href)
+            real = urllib.parse.unquote(m.group(1)) if m else href
+            t = html_mod.unescape(re.sub(r"<[^>]+>", "", title)).strip()
+            sn = html_mod.unescape(re.sub(r"<[^>]+>", "", snips[i])).strip() if i < len(snips) else ""
+            out.append(f"[{i+1}] {t}\n{sn}\n{real}")
+        return "\n\n".join(out)
+    except Exception:
+        return ""
 
 def verify_clerk(token):
     """Verify a Clerk session JWT (RS256) against the instance JWKS. Returns user id or None."""
@@ -170,11 +193,23 @@ class handler(BaseHTTPRequestHandler):
                 "error": f"还没配置 {name}。请到 Vercel 项目的 Environment Variables 里填上，然后重新部署。"
             })
         want_stream = bool(data.get("stream"))
+        system = SYSTEM_PROMPT
+        if data.get("think"):
+            system += " 用户开启了深度思考：先在心里逐步分析、核对关键事实和多种可能，再给出条理清晰、依据充分的完整回答；复杂问题分步骤说明推理过程。"
+        if data.get("search"):
+            last = clean[-1]["content"]
+            if isinstance(last, list):
+                last = " ".join(x.get("text", "") for x in last if x.get("type") == "text")
+            results = web_search(str(last))
+            if results:
+                system += "\n\n以下是刚从网上搜索到的实时结果，回答时优先依据这些信息，并在相关处标注来源编号如 [1]，末尾列出参考链接：\n" + results
+            else:
+                system += " 用户开启了智能搜索但本次搜索没有拿到结果，请如实说明无法确认最新信息。"
         payload = json.dumps({
             "model": MODEL,
-            "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + clean,
+            "messages": [{"role": "system", "content": system}] + clean,
             "stream": want_stream,
-            "max_tokens": 2000,
+            "max_tokens": 4000 if data.get("think") else 2000,
         }).encode("utf-8")
         req = urllib.request.Request(
             API_URL,
