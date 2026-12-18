@@ -117,6 +117,7 @@
     .bubble{max-width:94%}
     .ai .bubble{max-width:100%}
   }
+#clerkAuth{min-height:380px;width:100%}#clerkAuth .cl-card{width:100%;max-width:420px;box-sizing:border-box}#clerkAuth input{font-size:16px!important}#clerkAuth button{min-height:44px}
 </style>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script async crossorigin="anonymous" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -129,6 +130,8 @@
   #clerkAuth{display:flex;justify-content:center}#clerkAuth>*{margin:0 auto}
   #userBtn{margin-left:8px}
 </style>
+<link rel="preconnect" href="https://awake-reptile-8460.clerk.accounts.dev" crossorigin>
+<link rel="dns-prefetch" href="https://awake-reptile-8460.clerk.accounts.dev">
 </head>
 <body>
 <div id="authGate"><div style="max-width:520px;margin:0 auto 6px"><img src="/logo.jpg" alt="bene-ai" style="width:100%;border-radius:16px;display:block"></div><div class="authSub">用邮箱注册 / 登录后开始聊天</div><div id="clerkAuth"><div style="color:var(--muted);padding:24px">登录加载中…</div></div></div>
@@ -544,7 +547,7 @@ fetch("/api/chat").then(r => r.json()).then(j => {
   const gate = $("authGate");
   gate.classList.add("show");
   for (let i = 0; i < 200 && !window.Clerk; i++) await new Promise(r => setTimeout(r, 100));
-  if (!window.Clerk) { $("clerkAuth").innerHTML = "登录组件加载失败，网络可能不稳定。<br><button onclick=\"location.reload()\" style=\"margin-top:12px;padding:10px 22px;border-radius:10px;border:0;background:#0b3d91;color:#fff;font-size:15px\">重新加载</button>"; return; }
+  if (!window.Clerk) { if (!sessionStorage.getItem("bene_auth_retry")) { sessionStorage.setItem("bene_auth_retry","1"); location.reload(); return; } $("clerkAuth").innerHTML = "登录组件加载失败，网络可能不稳定。<br><button onclick=\"location.reload()\" style=\"margin-top:12px;padding:10px 22px;border-radius:10px;border:0;background:#0b3d91;color:#fff;font-size:15px\">重新加载</button>"; return; }
   for (let i = 0; i < 200 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
   await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
   let lastSignedIn = null;
@@ -559,7 +562,7 @@ fetch("/api/chat").then(r => r.json()).then(j => {
     } else {
       gate.classList.add("show");
       $("clerkAuth").innerHTML = "";
-      Clerk.mountSignIn($("clerkAuth"), { routing: "virtual" });
+      Clerk.mountSignIn($("clerkAuth"), { routing: "virtual", appearance: { variables: { fontSize: "16px", borderRadius: "12px" } } });
     }
   };
   Clerk.addListener(render);
