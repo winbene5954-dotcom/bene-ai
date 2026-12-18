@@ -4,8 +4,11 @@
 Same behavior as backend/app.py (Render version): proxies to OpenRouter,
 API key stays in server environment variables, optional access password.
 """
+import base64
+import hashlib
 import hmac
 import json
+import time
 import os
 import urllib.error
 import urllib.request
@@ -36,6 +39,44 @@ PROVIDERS = {
 }
 DEFAULT_PROVIDER = "deepseek" if DEEPSEEK_API_KEY else "openrouter"
 ACCESS_PASSWORD = os.environ.get("BENE_ACCESS_PASSWORD", "").strip()
+CLERK_ISSUER = os.environ.get("CLERK_ISSUER", "https://awake-reptile-8460.clerk.accounts.dev").strip().rstrip("/")
+DAILY_LIMIT = int(os.environ.get("BENE_DAILY_LIMIT", "50") or "50")
+_jwks_cache = {"keys": {}, "at": 0}
+_usage = {}
+
+def _b64d(seg):
+    return base64.urlsafe_b64decode(seg + "=" * (-len(seg) % 4))
+
+def verify_clerk(token):
+    """Verify a Clerk session JWT (RS256) against the instance JWKS. Returns user id or None."""
+    try:
+        head_b, payload_b, sig_b = token.split(".")
+        head = json.loads(_b64d(head_b)); payload = json.loads(_b64d(payload_b))
+        if head.get("alg") != "RS256" or payload.get("iss") != CLERK_ISSUER:
+            return None
+        if int(payload.get("exp", 0)) < int(time.time()):
+            return None
+        kid = head.get("kid")
+        if kid not in _jwks_cache["keys"] or time.time() - _jwks_cache["at"] > 3600:
+            with urllib.request.urlopen(CLERK_ISSUER + "/.well-known/jwks.json", timeout=10) as r:
+                jwks = json.loads(r.read().decode("utf-8"))
+            _jwks_cache["keys"] = {k["kid"]: k for k in jwks.get("keys", [])}
+            _jwks_cache["at"] = time.time()
+        jwk = _jwks_cache["keys"].get(kid)
+        if not jwk:
+            return None
+        n = int.from_bytes(_b64d(jwk["n"]), "big"); e = int.from_bytes(_b64d(jwk["e"]), "big")
+        sig = int.from_bytes(_b64d(sig_b), "big")
+        k = (n.bit_length() + 7) // 8
+        em = pow(sig, e, n).to_bytes(k, "big")
+        digest = hashlib.sha256(f"{head_b}.{payload_b}".encode()).digest()
+        prefix = bytes.fromhex("3031300d060960864801650304020105000420")
+        expected = b"\x00\x01" + b"\xff" * (k - len(prefix) - len(digest) - 3) + b"\x00" + prefix + digest
+        if not hmac.compare_digest(em, expected):
+            return None
+        return str(payload.get("sub") or "") or None
+    except Exception:
+        return None
 
 SYSTEM_PROMPT = (
     "你是 bene.ai，winbene 的个人 AI 助手。介绍自己时请说完整："
@@ -70,6 +111,16 @@ class handler(BaseHTTPRequestHandler):
         })
 
     def do_POST(self):
+        if CLERK_ISSUER:
+            auth = self.headers.get("Authorization", "")
+            user_id = verify_clerk(auth[7:].strip()) if auth.startswith("Bearer ") else None
+            if not user_id:
+                return self.send_json(401, {"error": "请先用邮箱登录后再聊天。"})
+            day = time.strftime("%Y-%m-%d", time.gmtime())
+            used = _usage.get((day, user_id), 0)
+            if used >= DAILY_LIMIT:
+                return self.send_json(429, {"error": f"今天的免费次数用完了（每人每天 {DAILY_LIMIT} 次），明天再来。"})
+            _usage[(day, user_id)] = used + 1
         if ACCESS_PASSWORD and not hmac.compare_digest(
             self.headers.get("X-Bene-Password", ""), ACCESS_PASSWORD
         ):
