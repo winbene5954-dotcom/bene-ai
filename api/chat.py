@@ -71,7 +71,7 @@ class handler(BaseHTTPRequestHandler):
         ):
             return self.send_json(401, {"error": "访问密码不对，请重新输入。"})
         try:
-            length = min(int(self.headers.get("Content-Length", "0")), 200_000)
+            length = min(int(self.headers.get("Content-Length", "0")), 3_000_000)
             data = json.loads(self.rfile.read(length) or b"{}")
             messages = data.get("messages", [])
             if not isinstance(messages, list) or not messages:
@@ -79,7 +79,24 @@ class handler(BaseHTTPRequestHandler):
             clean = []
             for m in messages[-20:]:
                 role = m.get("role")
-                content = str(m.get("content", ""))[:16000].strip()
+                raw = m.get("content", "")
+                if isinstance(raw, list):
+                    parts = []
+                    for part in raw[:6]:
+                        if not isinstance(part, dict):
+                            continue
+                        if part.get("type") == "text":
+                            t = str(part.get("text", ""))[:16000].strip()
+                            if t:
+                                parts.append({"type": "text", "text": t})
+                        elif part.get("type") == "image_url":
+                            url = str((part.get("image_url") or {}).get("url", ""))
+                            if url.startswith("data:image/") and len(url) < 1_500_000:
+                                parts.append({"type": "image_url",
+                                              "image_url": {"url": url}})
+                    content = parts
+                else:
+                    content = str(raw)[:16000].strip()
                 if role in ("user", "assistant") and content:
                     clean.append({"role": role, "content": content})
             if not clean or clean[-1]["role"] != "user":
