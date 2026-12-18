@@ -135,6 +135,14 @@
   #plusMenu button{border:1px solid var(--border);background:var(--panel);color:var(--text);
                    border-radius:12px;padding:10px 16px;font-size:15px;cursor:pointer}
   #send{border-radius:999px}
+
+  @media (max-width:760px){
+    .pill{padding:6px 9px;font-size:13px}
+    .circleBtn{width:34px;height:34px;flex:0 0 34px;font-size:17px}
+    #send{padding:8px 14px;font-size:14px;min-height:38px;white-space:nowrap}
+    #toolRow{gap:6px}
+    #composer{border-radius:22px}
+  }
 </style>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script async crossorigin="anonymous" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -209,10 +217,10 @@ const chatEl = $("chat"), inner = $("chatInner"), qEl = $("q"), sendBtn = $("sen
 
 function applyTheme(t){
   document.documentElement.dataset.theme = t;
-  localStorage.setItem("bene_theme", t);
+  localStorage.setItem("bene_theme2", t);
   $("themeBtn").textContent = t === "dark" ? "☀️ 浅色" : "🌙 深色";
 }
-applyTheme(localStorage.getItem("bene_theme") || "light");
+applyTheme(localStorage.getItem("bene_theme2") || "light");
 $("themeBtn").onclick = () =>
   applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
 
