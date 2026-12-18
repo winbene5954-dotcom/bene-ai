@@ -547,8 +547,12 @@ fetch("/api/chat").then(r => r.json()).then(j => {
   if (!window.Clerk) { $("clerkAuth").innerHTML = "登录组件加载失败，网络可能不稳定。<br><button onclick=\"location.reload()\" style=\"margin-top:12px;padding:10px 22px;border-radius:10px;border:0;background:#0b3d91;color:#fff;font-size:15px\">重新加载</button>"; return; }
   for (let i = 0; i < 200 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
   await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
+  let lastSignedIn = null;
   const render = () => {
-    if (Clerk.user) {
+    const signedIn = !!Clerk.user;
+    if (signedIn === lastSignedIn) return;  // don't remount: would wipe verification-code step
+    lastSignedIn = signedIn;
+    if (signedIn) {
       gate.classList.remove("show");
       $("userBtn").innerHTML = "";
       Clerk.mountUserButton($("userBtn"));
