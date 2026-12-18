@@ -17,12 +17,16 @@ DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "openai/gpt-oss-20b:free").strip() or "openai/gpt-oss-20b:free"
+PIROUTER_API_KEY = os.environ.get("PIROUTER_API_KEY", "").strip()
+PIROUTER_MODEL = os.environ.get("PIROUTER_MODEL", "openai/gpt-6.3-astra-free").strip() or "openai/gpt-6.3-astra-free"
 PROVIDERS = {
     "deepseek": {"key": DEEPSEEK_API_KEY, "model": DEEPSEEK_MODEL,
                  "url": "https://api.deepseek.com/chat/completions"},
     # ChatGPT option runs OpenAI's open-weight gpt-oss-20b free via OpenRouter.
     "openai": {"key": OPENROUTER_API_KEY, "model": OPENAI_MODEL,
                "url": "https://openrouter.ai/api/v1/chat/completions"},
+    "pirouter": {"key": PIROUTER_API_KEY, "model": PIROUTER_MODEL,
+                 "url": "https://api.pirouter.ai/v1/chat/completions"},
     "openrouter": {"key": OPENROUTER_API_KEY, "model": OPENROUTER_MODEL,
                    "url": "https://openrouter.ai/api/v1/chat/completions"},
 }
@@ -89,7 +93,7 @@ class handler(BaseHTTPRequestHandler):
         cfg = PROVIDERS[provider]
         API_KEY, MODEL, API_URL, PROVIDER = cfg["key"], cfg["model"], cfg["url"], provider
         if not API_KEY:
-            name = {"deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY"}.get(provider, "OPENROUTER_API_KEY")
+            name = {"deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY", "pirouter": "PIROUTER_API_KEY"}.get(provider, "OPENROUTER_API_KEY")
             return self.send_json(503, {
                 "error": f"还没配置 {name}。请到 Vercel 项目的 Environment Variables 里填上，然后重新部署。"
             })
