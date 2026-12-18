@@ -16,12 +16,13 @@ OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free").strip()
 DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
 OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
-OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "gpt-4o-mini").strip() or "gpt-4o-mini"
+OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "openai/gpt-oss-20b:free").strip() or "openai/gpt-oss-20b:free"
 PROVIDERS = {
     "deepseek": {"key": DEEPSEEK_API_KEY, "model": DEEPSEEK_MODEL,
                  "url": "https://api.deepseek.com/chat/completions"},
-    "openai": {"key": OPENAI_API_KEY, "model": OPENAI_MODEL,
-               "url": "https://api.openai.com/v1/chat/completions"},
+    # ChatGPT option runs OpenAI's open-weight gpt-oss-20b free via OpenRouter.
+    "openai": {"key": OPENROUTER_API_KEY, "model": OPENAI_MODEL,
+               "url": "https://openrouter.ai/api/v1/chat/completions"},
     "openrouter": {"key": OPENROUTER_API_KEY, "model": OPENROUTER_MODEL,
                    "url": "https://openrouter.ai/api/v1/chat/completions"},
 }
