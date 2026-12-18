@@ -25,8 +25,9 @@ DEFAULT_PROVIDER = "deepseek" if DEEPSEEK_API_KEY else "openrouter"
 ACCESS_PASSWORD = os.environ.get("BENE_ACCESS_PASSWORD", "").strip()
 
 SYSTEM_PROMPT = (
-    "你是 bene.ai，winbene 的个人 AI 助手。用中文回答，简洁、直接、"
-    "先给结论。不知道就说不知道，不要编造。"
+    "你是 bene.ai，winbene 的个人 AI 助手。介绍自己时请说完整："
+    "“我是 bene.ai，winbene 的个人 AI 助手。”不要把名字或句子说一半。"
+    "用中文回答，简洁、直接、先给结论。不知道就说不知道，不要编造。"
 )
 
 
@@ -92,6 +93,7 @@ class handler(BaseHTTPRequestHandler):
             "model": MODEL,
             "messages": [{"role": "system", "content": SYSTEM_PROMPT}] + clean,
             "stream": want_stream,
+            "max_tokens": 2000,
         }).encode("utf-8")
         req = urllib.request.Request(
             API_URL,
