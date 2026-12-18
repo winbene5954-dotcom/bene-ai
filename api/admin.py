@@ -38,7 +38,10 @@ def verify(token):
 
 def clerk_get(path):
     req = urllib.request.Request("https://api.clerk.com/v1" + path,
-        headers={"Authorization": f"Bearer {CLERK_SECRET_KEY}"})
+        headers={"Authorization": f"Bearer {CLERK_SECRET_KEY}",
+                 "User-Agent": "bene-ai/1.0 (+https://bene-ai-six.vercel.app)",
+                 "Clerk-API-Version": "2024-10-01",
+                 "Accept": "application/json"})
     with urllib.request.urlopen(req, timeout=15) as r:
         return json.loads(r.read().decode())
 
