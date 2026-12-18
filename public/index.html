@@ -131,7 +131,7 @@
 </style>
 </head>
 <body>
-<div id="authGate"><div style="max-width:520px;margin:0 auto 6px"><img src="/logo.jpg" alt="bene-ai" style="width:100%;border-radius:16px;display:block"></div><div class="authSub">用邮箱注册 / 登录后开始聊天</div><div id="clerkAuth"></div></div>
+<div id="authGate"><div style="max-width:520px;margin:0 auto 6px"><img src="/logo.jpg" alt="bene-ai" style="width:100%;border-radius:16px;display:block"></div><div class="authSub">用邮箱注册 / 登录后开始聊天</div><div id="clerkAuth"><div style="color:var(--muted);padding:24px">登录加载中…</div></div></div>
 <aside id="sidebar">
   <div class="brand"><img src="/logo.jpg" alt="bene-ai" style="width:100%;border-radius:12px;display:block"><small>winbene 的个人 AI</small></div>
   <button id="newChat">＋ 新聊天</button>
@@ -543,9 +543,9 @@ fetch("/api/chat").then(r => r.json()).then(j => {
 (async () => {
   const gate = $("authGate");
   gate.classList.add("show");
-  for (let i = 0; i < 100 && !window.Clerk; i++) await new Promise(r => setTimeout(r, 100));
-  if (!window.Clerk) { $("clerkAuth").textContent = "登录组件加载失败，请刷新页面。"; return; }
-  for (let i = 0; i < 100 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
+  for (let i = 0; i < 200 && !window.Clerk; i++) await new Promise(r => setTimeout(r, 100));
+  if (!window.Clerk) { $("clerkAuth").innerHTML = "登录组件加载失败，网络可能不稳定。<br><button onclick=\"location.reload()\" style=\"margin-top:12px;padding:10px 22px;border-radius:10px;border:0;background:#0b3d91;color:#fff;font-size:15px\">重新加载</button>"; return; }
+  for (let i = 0; i < 200 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
   await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
   const render = () => {
     if (Clerk.user) {

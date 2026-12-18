@@ -17,7 +17,7 @@ a{color:#0b5ed7}
 </style></head><body><div class="wrap">
 <img class="logo" src="/logo.jpg" alt="bene-ai">
 <h1>后台</h1><div class="muted">只有管理员邮箱能看 · <a href="/">回聊天页</a></div>
-<div id="clerkAuth"></div>
+<div id="clerkAuth"><div style="color:#6b7a90;padding:24px">登录加载中…</div></div>
 <div id="panel" style="display:none">
   <div class="card"><div class="muted">注册用户总数</div><div class="big" id="total">-</div></div>
   <div class="card"><b>用户列表</b><div style="overflow-x:auto"><table>
@@ -31,9 +31,9 @@ a{color:#0b5ed7}
 const $=id=>document.getElementById(id);
 const fmt=t=>t?new Date(t).toLocaleString("zh-CN",{hour12:false}):"-";
 (async()=>{
-  for(let i=0;i<100&&!window.Clerk;i++)await new Promise(r=>setTimeout(r,100));
+  for(let i=0;i<200&&!window.Clerk;i++)await new Promise(r=>setTimeout(r,100));
   if(!window.Clerk){$("msg").style.display="block";$("msg").textContent="登录组件加载失败，请刷新。";return;}
-  for (let i = 0; i < 100 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
+  for (let i = 0; i < 200 && !window.__internal_ClerkUICtor; i++) await new Promise(r => setTimeout(r, 100));
   await Clerk.load({ ui: { ClerkUI: window.__internal_ClerkUICtor } });
   if(!Clerk.user){Clerk.mountSignIn($("clerkAuth"),{routing:"virtual"});return;}
   const token=await Clerk.session.getToken();
