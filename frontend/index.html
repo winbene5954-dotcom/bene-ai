@@ -143,6 +143,17 @@
     #toolRow{gap:6px}
     #composer{border-radius:22px}
   }
+
+  .brandMark{text-align:center;padding:34px 0 6px}
+  .brandIcon{width:72px;height:72px;margin:0 auto 16px;border-radius:20px;
+    background:linear-gradient(135deg,#0b3d91,#1677ff 55%,#4da3ff);
+    box-shadow:0 14px 34px rgba(22,119,255,.35),inset 0 1px 0 rgba(255,255,255,.35);
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-size:40px;font-weight:800;font-style:italic;letter-spacing:-2px}
+  .brandName{font-size:38px;font-weight:800;letter-spacing:-.5px;line-height:1;
+    background:linear-gradient(90deg,#0b3d91,#1677ff 60%,#4da3ff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .brandSlogan{margin-top:10px;font-size:12px;letter-spacing:4px;color:var(--muted);text-transform:uppercase}
 </style>
 <script async crossorigin="anonymous" data-clerk-publishable-key="pk_test_YXdha2UtcmVwdGlsZS04NDYwLmNsZXJrLmFjY291bnRzLmRldiQ" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/clerk-js@6/dist/clerk.browser.js"></script>
 <script async crossorigin="anonymous" src="https://awake-reptile-8460.clerk.accounts.dev/npm/@clerk/ui@1/dist/ui.browser.js"></script>
@@ -159,7 +170,7 @@
 <link rel="dns-prefetch" href="https://awake-reptile-8460.clerk.accounts.dev">
 </head>
 <body>
-<div id="authGate"><div style="max-width:520px;margin:0 auto 6px"><img src="/logo.jpg" alt="bene-ai" style="width:100%;border-radius:16px;display:block"></div><div class="authSub">用邮箱注册 / 登录后开始聊天</div><div id="clerkAuth"><div style="color:var(--muted);padding:24px">登录加载中…</div></div></div>
+<div id="authGate"><div class="brandMark"><div class="brandIcon">b</div><div class="brandName">bene.ai</div><div class="brandSlogan">Smarter AI · Greater Possibilities</div></div><div class="authSub">用邮箱注册 / 登录后开始聊天</div><div id="clerkAuth"><div style="color:var(--muted);padding:24px">登录加载中…</div></div></div>
 <aside id="sidebar">
   <div class="brand"><img src="/logo.jpg" alt="bene-ai" style="width:100%;border-radius:12px;display:block"><small>winbene 的个人 AI</small></div>
   <button id="newChat">＋ 新聊天</button>
@@ -180,6 +191,8 @@
       <option value="pirouter">PiRouter GPT-6.3 免费</option>
       <option value="glm">GLM-5.3 Uncensored</option>
       <option value="openrouter">OpenRouter 免费</option>
+      <option value="groq">Groq 免费</option>
+      <option value="gemini">Gemini 免费</option>
     </select><div id="userBtn"></div>
   </header>
   <div id="chat"><div id="chatInner"></div></div>
