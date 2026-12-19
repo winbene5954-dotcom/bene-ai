@@ -17,16 +17,20 @@ import urllib.parse
 import urllib.request
 from http.server import BaseHTTPRequestHandler
 
-OPENROUTER_API_KEY = os.environ.get("OPENROUTER_API_KEY", "").strip()
+OPENROUTER_API_KEY = (os.environ.get("OPENROUTER_API_KEY", "").split() or [""])[0]
 OPENROUTER_MODEL = os.environ.get("OPENROUTER_MODEL", "openrouter/free").strip() or "openrouter/free"
-DEEPSEEK_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "").strip()
+DEEPSEEK_API_KEY = (os.environ.get("DEEPSEEK_API_KEY", "").split() or [""])[0]
 DEEPSEEK_MODEL = os.environ.get("DEEPSEEK_MODEL", "deepseek-chat").strip() or "deepseek-chat"
-OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "").strip()
+OPENAI_API_KEY = (os.environ.get("OPENAI_API_KEY", "").split() or [""])[0]
 OPENAI_MODEL = os.environ.get("OPENAI_MODEL", "openai/gpt-oss-20b:free").strip() or "openai/gpt-oss-20b:free"
-PIROUTER_API_KEY = os.environ.get("PIROUTER_API_KEY", "").strip()
+PIROUTER_API_KEY = (os.environ.get("PIROUTER_API_KEY", "").split() or [""])[0]
 PIROUTER_MODEL = os.environ.get("PIROUTER_MODEL", "openai/gpt-6.3-astra-free").strip() or "openai/gpt-6.3-astra-free"
-ONEAI_API_KEY = os.environ.get("ONEAI_API_KEY", "").strip()
+ONEAI_API_KEY = (os.environ.get("ONEAI_API_KEY", "").split() or [""])[0]
 ONEAI_MODEL = os.environ.get("ONEAI_MODEL", "glm-5.3-uncensored").strip() or "glm-5.3-uncensored"
+GROQ_API_KEY = (os.environ.get("GROQ_API_KEY", "").split() or [""])[0]
+GROQ_MODEL = os.environ.get("GROQ_MODEL", "openai/gpt-oss-120b").strip() or "openai/gpt-oss-120b"
+GEMINI_API_KEY = (os.environ.get("GEMINI_API_KEY", "").split() or [""])[0]
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
 PROVIDERS = {
     "deepseek": {"key": DEEPSEEK_API_KEY, "model": DEEPSEEK_MODEL,
                  "url": "https://api.deepseek.com/chat/completions"},
@@ -39,9 +43,13 @@ PROVIDERS = {
             "url": "https://api.outrun.to/v1/chat/completions"},
     "openrouter": {"key": OPENROUTER_API_KEY, "model": OPENROUTER_MODEL,
                    "url": "https://openrouter.ai/api/v1/chat/completions"},
+    "groq": {"key": GROQ_API_KEY, "model": GROQ_MODEL,
+             "url": "https://api.groq.com/openai/v1/chat/completions"},
+    "gemini": {"key": GEMINI_API_KEY, "model": GEMINI_MODEL,
+               "url": "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"},
 }
 DEFAULT_PROVIDER = "deepseek" if DEEPSEEK_API_KEY else "openrouter"
-ACCESS_PASSWORD = os.environ.get("BENE_ACCESS_PASSWORD", "").strip()
+ACCESS_PASSWORD = (os.environ.get("BENE_ACCESS_PASSWORD", "").split() or [""])[0]
 CLERK_ISSUER = os.environ.get("CLERK_ISSUER", "https://awake-reptile-8460.clerk.accounts.dev").strip().rstrip("/")
 DAILY_LIMIT = int(os.environ.get("BENE_DAILY_LIMIT", "50") or "50")
 _jwks_cache = {"keys": {}, "at": 0}
@@ -188,7 +196,7 @@ class handler(BaseHTTPRequestHandler):
         cfg = PROVIDERS[provider]
         API_KEY, MODEL, API_URL, PROVIDER = cfg["key"], cfg["model"], cfg["url"], provider
         if not API_KEY:
-            name = {"deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY", "pirouter": "PIROUTER_API_KEY", "glm": "ONEAI_API_KEY"}.get(provider, "OPENROUTER_API_KEY")
+            name = {"deepseek": "DEEPSEEK_API_KEY", "openai": "OPENAI_API_KEY", "pirouter": "PIROUTER_API_KEY", "glm": "ONEAI_API_KEY", "groq": "GROQ_API_KEY", "gemini": "GEMINI_API_KEY"}.get(provider, "OPENROUTER_API_KEY")
             return self.send_json(503, {
                 "error": f"还没配置 {name}。请到 Vercel 项目的 Environment Variables 里填上，然后重新部署。"
             })
@@ -218,6 +226,7 @@ class handler(BaseHTTPRequestHandler):
             headers={
                 "Authorization": f"Bearer {API_KEY}",
                 "Content-Type": "application/json",
+                "User-Agent": "bene-ai/1.0 (+https://beneai.vercel.app)",
                 "X-Title": "bene.ai",
             },
         )
@@ -255,5 +264,6 @@ class handler(BaseHTTPRequestHandler):
             else:
                 msg = f"模型服务暂时不可用（HTTP {e.code}），稍后再试。"
             return self.send_json(502, {"error": msg + (f"（{detail[:200]}）" if detail else "")})
-        except Exception:
-            return self.send_json(502, {"error": "连不上模型服务，稍后再试。"})
+        except Exception as e:
+            detail = re.sub(r"(gsk_|sk-|AIza)[A-Za-z0-9_\-]+", r"\1***", str(e))[:160]
+            return self.send_json(502, {"error": f"连不上模型服务，稍后再试。（{PROVIDER} {type(e).__name__}: {detail}）"})
