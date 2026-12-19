@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<link rel="icon" href="/icon.jpg">
+<title>winbeneAI — bene.ai 个人 AI 助手</title>
+<meta name="description" content="winbeneAI 旗下 bene.ai：免费注册，深度思考、智能搜索、语音对话、拍照识图，多模型可选。">
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#17233b;background:#fff}
+a{color:#1677ff;text-decoration:none}
+nav{display:flex;align-items:center;gap:12px;padding:16px 5vw;position:sticky;top:0;background:rgba(255,255,255,.88);backdrop-filter:blur(12px);border-bottom:1px solid #e4eaf2;z-index:10}
+.logoIcon{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#0b3d91,#1677ff 55%,#4da3ff);
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;font-style:italic;
+  box-shadow:0 8px 20px rgba(22,119,255,.3)}
+.logoName{font-size:21px;font-weight:800;letter-spacing:-.4px}
+.logoName span{background:linear-gradient(90deg,#0b3d91,#1677ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav .links{margin-left:auto;display:flex;gap:22px;font-size:15px}
+nav .links a{color:#42506a}
+.btn{display:inline-block;background:linear-gradient(135deg,#0b5fe0,#1677ff);color:#fff!important;
+  padding:12px 26px;border-radius:999px;font-weight:700;font-size:16px;box-shadow:0 10px 26px rgba(22,119,255,.32)}
+.btn.ghost{background:#fff;color:#1677ff!important;border:1.5px solid #bcd6ff;box-shadow:none}
+.hero{text-align:center;padding:84px 6vw 64px;background:
+  radial-gradient(700px 340px at 50% -60px,rgba(22,119,255,.16),transparent 70%)}
+.hero .badge{display:inline-block;background:#e8f1ff;color:#1677ff;border:1px solid #cfe2ff;
+  padding:6px 16px;border-radius:999px;font-size:13px;font-weight:600;margin-bottom:22px}
+.hero h1{font-size:clamp(36px,7vw,64px);line-height:1.15;letter-spacing:-1px}
+.hero h1 .grad{background:linear-gradient(90deg,#0b3d91,#1677ff 60%,#4da3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:22px auto 34px;max-width:640px;color:#5b6b82;font-size:18px;line-height:1.75}
+.hero .cta{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+section{padding:64px 6vw;max-width:1120px;margin:0 auto}
+h2{text-align:center;font-size:32px;letter-spacing:-.5px;margin-bottom:12px}
+.sub{text-align:center;color:#7a8799;margin-bottom:42px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.card{border:1px solid #e4eaf2;border-radius:20px;padding:28px;background:#fbfcfe}
+.card .ic{font-size:32px;margin-bottom:14px}
+.card h3{font-size:19px;margin-bottom:9px}
+.card p{color:#5b6b82;line-height:1.7;font-size:15px}
+.models{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.models span{border:1px solid #d7e5f7;background:#f4f8ff;color:#0b3d91;padding:10px 20px;border-radius:999px;font-weight:600}
+.ctaBox{text-align:center;background:linear-gradient(135deg,#0b3d91,#1677ff);border-radius:28px;
+  padding:56px 6vw;color:#fff}
+.ctaBox h2{color:#fff}.ctaBox p{color:#cfe2ff;margin-bottom:28px}
+.ctaBox .btn{background:#fff;color:#0b5fe0!important}
+footer{border-top:1px solid #e4eaf2;padding:34px 6vw;text-align:center;color:#7a8799;font-size:14px;line-height:2}
+@media(max-width:640px){nav .links a:not(.btn){display:none}.hero{padding-top:56px}}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logoIcon">b</div>
+  <div class="logoName">winbene<span>AI</span></div>
+  <div class="links">
+    <a href="#features">功能</a><a href="#models">模型</a><a href="/admin.html">后台</a>
+    <a class="btn" style="padding:9px 20px;font-size:15px" href="/">进入 bene.ai</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="badge">✨ bene.ai 已上线 · 免费注册使用</div>
+  <h1>你的个人 AI 助手<br><span class="grad">bene.ai</span></h1>
+  <p>深度思考、智能搜索、按住说话、拍照识图——一个入口，多个大模型任你切换。
+     手机和电脑都能用，邮箱注册即可开始聊天。</p>
+  <div class="cta">
+    <a class="btn" href="/">免费开始聊天 →</a>
+    <a class="btn ghost" href="#features">看看功能</a>
+  </div>
+</header>
+
+<section id="features">
+  <h2>为什么用 bene.ai</h2>
+  <p class="sub">为日常使用而做，简单、快速、真实能用</p>
+  <div class="grid">
+    <div class="card"><div class="ic">⚛️</div><h3>深度思考</h3><p>开启后 AI 分步推理、核对事实，复杂问题回答更完整、更有条理。</p></div>
+    <div class="card"><div class="ic">🌐</div><h3>智能搜索</h3><p>实时上网搜索再回答，附来源链接，新闻、天气、价格都能查最新。</p></div>
+    <div class="card"><div class="ic">🎙️</div><h3>按住说话</h3><p>语音输入，松开自动发送。打字不方便时，说一句就行。</p></div>
+    <div class="card"><div class="ic">📷</div><h3>拍照识图</h3><p>拍照片或上传图片，AI 直接看懂内容，识别、翻译、讲解都可以。</p></div>
+    <div class="card"><div class="ic">💬</div><h3>多轮对话</h3><p>记住上下文，历史聊天保存在本机，随时接着聊、随时新开一轮。</p></div>
+    <div class="card"><div class="ic">📄</div><h3>文件与 Markdown</h3><p>上传文本文件让 AI 总结改写，回答支持表格、代码块，一键复制。</p></div>
+  </div>
+</section>
+
+<section id="models">
+  <h2>多模型，一键切换</h2>
+  <p class="sub">不同任务选不同模型，免费额度优先</p>
+  <div class="models">
+    <span>DeepSeek</span><span>ChatGPT</span><span>GLM-5.3</span>
+    <span>OpenRouter 免费</span><span>Groq 免费</span><span>Gemini 免费</span>
+  </div>
+</section>
+
+<section>
+  <div class="ctaBox">
+    <h2>现在就试试 bene.ai</h2>
+    <p>邮箱注册，30 秒开始你的第一次 AI 对话</p>
+    <a class="btn" href="/">进入 bene.ai →</a>
+  </div>
+</section>
+
+<footer>
+  <div class="logoName" style="font-size:18px">winbene<span>AI</span></div>
+  bene.ai — winbene 的个人 AI 助手<br>
+  © 2026 winbeneAI · <a href="/">聊天</a> · <a href="/admin.html">管理后台</a>
+</footer>
+</body>
+</html>
